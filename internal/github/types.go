@@ -1,4 +1,4 @@
-package main
+package github
 
 type Author struct {
 	Login string `json:"login"`
