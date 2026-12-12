@@ -6,6 +6,7 @@ import (
 	"os/exec"
 
 	"github.com/cli/cli/v2/pkg/iostreams"
+	"github.com/hushsecurity/gh-pr-revision/internal/git"
 )
 
 func diffRevisions(args DiffArgs, tool string) error {
@@ -50,10 +51,10 @@ func diffRevisions(args DiffArgs, tool string) error {
 		return fmt.Errorf("TO revision %d not found", args.To)
 	}
 
-	if !hasCommit(fromHash) {
+	if !git.HasCommit(fromHash) {
 		return fmt.Errorf("FROM hash not found, try 'git fetch': %s", fromHash)
 	}
-	if !hasCommit(toHash) {
+	if !git.HasCommit(toHash) {
 		return fmt.Errorf("TO hash not found, try 'git fetch': %s", toHash)
 	}
 
