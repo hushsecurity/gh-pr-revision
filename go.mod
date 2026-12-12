@@ -4,8 +4,8 @@ go 1.27.0
 
 require (
 	github.com/alexflint/go-arg v1.6.1
-	github.com/cli/cli/v2 v2.106.0
-	github.com/cli/go-gh/v2 v2.17.0
+	github.com/cli/cli/v2 v2.106.1
+	github.com/cli/go-gh/v2 v2.17.1
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51
 )
 
@@ -14,7 +14,7 @@ require (
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/briandowns/spinner v1.23.2 // indirect
 	github.com/charmbracelet/colorprofile v0.4.3 // indirect
-	github.com/charmbracelet/x/ansi v0.11.10 // indirect
+	github.com/charmbracelet/x/ansi v0.12.0 // indirect
 	github.com/charmbracelet/x/cellbuf v0.0.15 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/cli/safeexec v1.0.1 // indirect
