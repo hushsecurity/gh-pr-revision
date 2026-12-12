@@ -1,4 +1,4 @@
-package main
+package cmd
 
 import (
 	"context"
@@ -11,7 +11,12 @@ import (
 	"github.com/hushsecurity/gh-pr-revision/internal/revision"
 )
 
-func diffRevisions(args DiffArgs, tool string) error {
+type DiffArgs struct {
+	From uint64 `arg:"positional,required"`
+	To   uint64 `arg:"positional,required"`
+}
+
+func DiffRevisions(args DiffArgs, tool string) error {
 	ioStreams := iostreams.System()
 	ioStreams.StartProgressIndicator()
 	defer ioStreams.StopProgressIndicator()

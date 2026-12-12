@@ -1,4 +1,4 @@
-package main
+package cmd
 
 import (
 	"fmt"
@@ -9,7 +9,11 @@ import (
 	"github.com/hushsecurity/gh-pr-revision/internal/revision"
 )
 
-func showRevision(args ShowArgs) error {
+type ListArgs struct {
+	Verbose bool `arg:"-v, --verbose" help:"enable verbose mode"`
+}
+
+func ListRevisions(args ListArgs) error {
 	ioStreams := iostreams.System()
 	ioStreams.StartProgressIndicator()
 	defer ioStreams.StopProgressIndicator()
@@ -21,17 +25,17 @@ func showRevision(args ShowArgs) error {
 
 	revisions, err := revision.Parse(pr)
 	if err != nil {
-		return err
+		return fmt.Errorf("failed to parse revisions: %v", err)
 	}
 
 	ioStreams.StopProgressIndicator()
 
 	for _, r := range revisions {
-		if r.Number == args.Number {
-			r.Dump(os.Stdout, true)
-			return nil
+		r.Dump(os.Stdout, args.Verbose)
+		if args.Verbose {
+			fmt.Fprintf(os.Stdout, "\n")
 		}
 	}
 
-	return fmt.Errorf("revision %d not found", args.Number)
+	return nil
 }

@@ -6,40 +6,18 @@ import (
 	"os"
 
 	"github.com/alexflint/go-arg"
+	"github.com/hushsecurity/gh-pr-revision/internal/cmd"
 )
 
 //go:embed version.txt
 var version string
 
-type CreateArgs struct {
-	Commitish    string   `arg:"-c, --commitish" help:"a commitish to associate the revision with (HEAD if omitted)"`
-	Edit         bool     `arg:"-e, --editor" help:"open an editor to add revision comment"`
-	Message      string   `arg:"-m, --message" help:"add this as revision comment"`
-	MessageFile  string   `arg:"-F, --message-file" help:"read revision comment from this file ('-' for stdin)"`
-	UserReviewer []string `arg:"-r, --reviewer,separate" help:"add a user reviewer to the pull-request"`
-	TeamReviewer []string `arg:"-t, --team-reviewer,separate" help:"add a team reviewer to the pull-request"`
-	NoReview     bool     `arg:"-n, --no-review" help:"do not send review requests"`
-}
-
-type DiffArgs struct {
-	From uint64 `arg:"positional,required"`
-	To   uint64 `arg:"positional,required"`
-}
-
-type ListArgs struct {
-	Verbose bool `arg:"-v, --verbose" help:"enable verbose mode"`
-}
-
-type ShowArgs struct {
-	Number uint64 `arg:"required,positional"`
-}
-
 type Args struct {
-	Create   *CreateArgs `arg:"subcommand:create" help:"create revision"`
-	Diff     *DiffArgs   `arg:"subcommand:diff" help:"compare revisions with 'git diff'"`
-	DiffTool *DiffArgs   `arg:"subcommand:difftool" help:"compare revisions with 'git difftool'"`
-	List     *ListArgs   `arg:"subcommand:list" help:"list revisions"`
-	Show     *ShowArgs   `arg:"subcommand:show" help:"show revision"`
+	Create   *cmd.CreateArgs `arg:"subcommand:create" help:"create revision"`
+	Diff     *cmd.DiffArgs   `arg:"subcommand:diff" help:"compare revisions with 'git diff'"`
+	DiffTool *cmd.DiffArgs   `arg:"subcommand:difftool" help:"compare revisions with 'git difftool'"`
+	List     *cmd.ListArgs   `arg:"subcommand:list" help:"list revisions"`
+	Show     *cmd.ShowArgs   `arg:"subcommand:show" help:"show revision"`
 }
 
 func (Args) Description() string {
@@ -79,15 +57,15 @@ func main() {
 
 	switch {
 	case args.Create != nil:
-		err = createRevision(*args.Create)
+		err = cmd.CreateRevision(*args.Create)
 	case args.Diff != nil:
-		err = diffRevisions(*args.Diff, "diff")
+		err = cmd.DiffRevisions(*args.Diff, "diff")
 	case args.DiffTool != nil:
-		err = diffRevisions(*args.DiffTool, "difftool")
+		err = cmd.DiffRevisions(*args.DiffTool, "difftool")
 	case args.List != nil:
-		err = listRevisions(*args.List)
+		err = cmd.ListRevisions(*args.List)
 	case args.Show != nil:
-		err = showRevision(*args.Show)
+		err = cmd.ShowRevision(*args.Show)
 	}
 
 	if err != nil {

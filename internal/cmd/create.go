@@ -1,4 +1,4 @@
-package main
+package cmd
 
 import (
 	"bytes"
@@ -12,6 +12,16 @@ import (
 	"github.com/hushsecurity/gh-pr-revision/internal/message"
 	"github.com/hushsecurity/gh-pr-revision/internal/revision"
 )
+
+type CreateArgs struct {
+	Commitish    string   `arg:"-c, --commitish" help:"a commitish to associate the revision with (HEAD if omitted)"`
+	Edit         bool     `arg:"-e, --editor" help:"open an editor to add revision comment"`
+	Message      string   `arg:"-m, --message" help:"add this as revision comment"`
+	MessageFile  string   `arg:"-F, --message-file" help:"read revision comment from this file ('-' for stdin)"`
+	UserReviewer []string `arg:"-r, --reviewer,separate" help:"add a user reviewer to the pull-request"`
+	TeamReviewer []string `arg:"-t, --team-reviewer,separate" help:"add a team reviewer to the pull-request"`
+	NoReview     bool     `arg:"-n, --no-review" help:"do not send review requests"`
+}
 
 const separator = ", "
 
@@ -197,7 +207,7 @@ func newPrComment(args CreateArgs, newRevision revision.Revision, revisions []re
 	return tmpFile.Name(), nil
 }
 
-func createRevision(args CreateArgs) error {
+func CreateRevision(args CreateArgs) error {
 	ioStreams := iostreams.System()
 	ioStreams.StartProgressIndicator()
 	defer ioStreams.StopProgressIndicator()
