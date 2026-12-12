@@ -1,4 +1,4 @@
-package main
+package github
 
 import (
 	"bytes"
@@ -15,7 +15,16 @@ type reviewRequest struct {
 	TeamReviewers []string `json:"team_reviewers"`
 }
 
-func getPullRequest() (pr PullRequest, err error) {
+func newReviewRequest(users, teams []string) reviewRequest {
+	var request reviewRequest
+	request.Reviewers = make([]string, len(users))
+	copy(request.Reviewers, users)
+	request.TeamReviewers = make([]string, len(teams))
+	copy(request.TeamReviewers, teams)
+	return request
+}
+
+func GetPullRequest() (pr PullRequest, err error) {
 	stdout, stderr, err := gh.Exec("pr", "view", "--json",
 		"id,number,state,isDraft,commits,comments,reviewRequests,headRepository,headRepositoryOwner")
 	if err != nil {
@@ -39,7 +48,7 @@ func getPullRequest() (pr PullRequest, err error) {
 	return pr, nil
 }
 
-func getPullRequestFromApi(owner, repo string, number uint64) (pr ApiPullRequest, err error) {
+func GetPullRequestFromApi(owner, repo string, number uint64) (pr ApiPullRequest, err error) {
 	client, err := api.DefaultRESTClient()
 	if err != nil {
 		return pr, fmt.Errorf("failed to create REST client: %v", err)
@@ -50,12 +59,12 @@ func getPullRequestFromApi(owner, repo string, number uint64) (pr ApiPullRequest
 	return pr, nil
 }
 
-func requestReviews(owner, repo string, number uint64, revision Revision) error {
+func RequestReviews(owner, repo string, number uint64, users, teams []string) error {
 	client, err := api.DefaultRESTClient()
 	if err != nil {
 		return fmt.Errorf("failed to create REST client: %v", err)
 	}
-	buf, err := json.Marshal(revision.createReviewRequest())
+	buf, err := json.Marshal(newReviewRequest(users, teams))
 	if err != nil {
 		return fmt.Errorf("failed to marshal review request: %v", err)
 	}
@@ -66,7 +75,7 @@ func requestReviews(owner, repo string, number uint64, revision Revision) error 
 	return nil
 }
 
-func getRepository() (repo Repository, err error) {
+func GetRepository() (repo Repository, err error) {
 	stdout, stderr, err := gh.Exec("repo", "view", "--json", "url")
 	if err != nil {
 		return repo, fmt.Errorf("'gh repo view' failed: %s", stderr.String())
@@ -77,7 +86,7 @@ func getRepository() (repo Repository, err error) {
 	return repo, nil
 }
 
-func addPrComment(path string) (string, error) {
+func AddPrComment(path string) (string, error) {
 	output, _, err := gh.Exec("pr", "comment", "-F", path)
 	if err != nil {
 		return "", fmt.Errorf("'gh pr comment' failed: %v", err)

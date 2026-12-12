@@ -7,6 +7,7 @@ import (
 
 	"github.com/cli/cli/v2/pkg/iostreams"
 	"github.com/hushsecurity/gh-pr-revision/internal/git"
+	"github.com/hushsecurity/gh-pr-revision/internal/github"
 )
 
 func diffRevisions(args DiffArgs, tool string) error {
@@ -18,7 +19,7 @@ func diffRevisions(args DiffArgs, tool string) error {
 		return fmt.Errorf("cannot compare same revision: %d", args.From)
 	}
 
-	pr, err := getPullRequest()
+	pr, err := github.GetPullRequest()
 	if err != nil {
 		return err
 	}

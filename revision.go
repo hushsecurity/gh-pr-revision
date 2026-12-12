@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"strings"
+
+	"github.com/hushsecurity/gh-pr-revision/internal/github"
 )
 
 const (
@@ -84,7 +86,7 @@ func (r *Revision) ExtendReviewers(revisions ...Revision) {
 	}
 }
 
-func (r *Revision) ExtendReviewersFromApi(apiPr ApiPullRequest) {
+func (r *Revision) ExtendReviewersFromApi(apiPr github.ApiPullRequest) {
 	for _, v := range apiPr.Reviewers {
 		if v.Type == "User" {
 			r.AddUserReviewer(v.Login)
@@ -95,16 +97,7 @@ func (r *Revision) ExtendReviewersFromApi(apiPr ApiPullRequest) {
 	}
 }
 
-func (r Revision) createReviewRequest() reviewRequest {
-	var request reviewRequest
-	request.Reviewers = make([]string, len(r.UserReviewers))
-	copy(request.Reviewers, r.UserReviewers)
-	request.TeamReviewers = make([]string, len(r.TeamReviewers))
-	copy(request.TeamReviewers, r.TeamReviewers)
-	return request
-}
-
-func parseRevisions(pr PullRequest) (revisions []Revision, err error) {
+func parseRevisions(pr github.PullRequest) (revisions []Revision, err error) {
 	var rev *Revision
 	for _, comment := range pr.Comments {
 		if rev, err = parseRevision(comment); err != nil {
@@ -117,7 +110,7 @@ func parseRevisions(pr PullRequest) (revisions []Revision, err error) {
 	return revisions, nil
 }
 
-func parseRevision(comment Comment) (*Revision, error) {
+func parseRevision(comment github.Comment) (*Revision, error) {
 	for _, s := range strings.Split(comment.Body, "\n") {
 		if tmp, ok := strings.CutPrefix(s, mdPrefix); ok {
 			if tmp, ok := strings.CutSuffix(tmp, mdSuffix); ok {
@@ -128,7 +121,7 @@ func parseRevision(comment Comment) (*Revision, error) {
 	return nil, nil
 }
 
-func parseRevisionStr(comment Comment, encoded string) (*Revision, error) {
+func parseRevisionStr(comment github.Comment, encoded string) (*Revision, error) {
 	var rev Revision
 	if err := json.Unmarshal([]byte(encoded), &rev); err != nil {
 		return nil, fmt.Errorf("json.decode failed: %v", err)
@@ -150,7 +143,7 @@ func encodeBody(body string) string {
 	return fmt.Sprintf("\n\n%s\n\n%s\n\n%s\n\n", bodyStart, body, bodyEnd)
 }
 
-func parseBody(comment Comment) string {
+func parseBody(comment github.Comment) string {
 	var startSeen, endSeen bool
 	var lines []string
 

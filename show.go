@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/cli/cli/v2/pkg/iostreams"
+	"github.com/hushsecurity/gh-pr-revision/internal/github"
 )
 
 func showRevision(args ShowArgs) error {
@@ -12,7 +13,7 @@ func showRevision(args ShowArgs) error {
 	ioStreams.StartProgressIndicator()
 	defer ioStreams.StopProgressIndicator()
 
-	pr, err := getPullRequest()
+	pr, err := github.GetPullRequest()
 	if err != nil {
 		return err
 	}

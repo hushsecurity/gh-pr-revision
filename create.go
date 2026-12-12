@@ -8,6 +8,7 @@ import (
 
 	"github.com/cli/cli/v2/pkg/iostreams"
 	"github.com/hushsecurity/gh-pr-revision/internal/git"
+	"github.com/hushsecurity/gh-pr-revision/internal/github"
 	"github.com/hushsecurity/gh-pr-revision/internal/message"
 )
 
@@ -47,7 +48,7 @@ func (a *CreateArgs) resolveMessage() error {
 	return nil
 }
 
-func checkPrState(pr PullRequest) error {
+func checkPrState(pr github.PullRequest) error {
 	if pr.IsDraft {
 		return fmt.Errorf("pr is draft")
 	}
@@ -60,7 +61,7 @@ func checkPrState(pr PullRequest) error {
 	return nil
 }
 
-func checkGitState(pr PullRequest, hash string) error {
+func checkGitState(pr github.PullRequest, hash string) error {
 	if pr.Commits[len(pr.Commits)-1].Oid != hash {
 		return fmt.Errorf("%s is not pr tip", hash)
 	}
@@ -76,7 +77,7 @@ func checkRevisionsState(revisions []Revision, hash string) error {
 	return nil
 }
 
-func newRevision(hash string, pr PullRequest, revisions []Revision, body string) (revision Revision, err error) {
+func newRevision(hash string, pr github.PullRequest, revisions []Revision, body string) (revision Revision, err error) {
 	baseHash, err := git.RevParse(fmt.Sprintf("%s^", pr.Commits[0].Oid))
 	if err != nil {
 		return revision, err
@@ -98,7 +99,7 @@ func linkFromRevisions(url string, from, to Revision) string {
 }
 
 func linkLines(newRevision Revision, revisions []Revision) (links []string, err error) {
-	repo, err := getRepository()
+	repo, err := github.GetRepository()
 	if err != nil {
 		return nil, err
 	}
@@ -209,7 +210,7 @@ func createRevision(args CreateArgs) error {
 		return err
 	}
 
-	pr, err := getPullRequest()
+	pr, err := github.GetPullRequest()
 	if err != nil {
 		return err
 	}
@@ -250,7 +251,7 @@ func createRevision(args CreateArgs) error {
 		return err
 	}
 
-	apiPr, err := getPullRequestFromApi(pr.Owner.Login, pr.Repository.Name, pr.Number)
+	apiPr, err := github.GetPullRequestFromApi(pr.Owner.Login, pr.Repository.Name, pr.Number)
 	if err != nil {
 		return err
 	}
@@ -266,13 +267,13 @@ func createRevision(args CreateArgs) error {
 	}
 	defer os.Remove(path)
 
-	out, err := addPrComment(path)
+	out, err := github.AddPrComment(path)
 	if err != nil {
 		return err
 	}
 
 	if !args.NoReview {
-		if err := requestReviews(pr.Owner.Login, pr.Repository.Name, pr.Number, newRev); err != nil {
+		if err := github.RequestReviews(pr.Owner.Login, pr.Repository.Name, pr.Number, newRev.UserReviewers, newRev.TeamReviewers); err != nil {
 			return err
 		}
 	}
