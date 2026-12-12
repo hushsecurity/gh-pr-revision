@@ -8,6 +8,7 @@ import (
 	"github.com/cli/cli/v2/pkg/iostreams"
 	"github.com/hushsecurity/gh-pr-revision/internal/git"
 	"github.com/hushsecurity/gh-pr-revision/internal/github"
+	"github.com/hushsecurity/gh-pr-revision/internal/revision"
 )
 
 func diffRevisions(args DiffArgs, tool string) error {
@@ -23,7 +24,7 @@ func diffRevisions(args DiffArgs, tool string) error {
 	if err != nil {
 		return err
 	}
-	revisions, err := parseRevisions(pr)
+	revisions, err := revision.Parse(pr)
 	if err != nil {
 		return err
 	}

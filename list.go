@@ -6,6 +6,7 @@ import (
 
 	"github.com/cli/cli/v2/pkg/iostreams"
 	"github.com/hushsecurity/gh-pr-revision/internal/github"
+	"github.com/hushsecurity/gh-pr-revision/internal/revision"
 )
 
 func listRevisions(args ListArgs) error {
@@ -18,7 +19,7 @@ func listRevisions(args ListArgs) error {
 		return err
 	}
 
-	revisions, err := parseRevisions(pr)
+	revisions, err := revision.Parse(pr)
 	if err != nil {
 		return fmt.Errorf("failed to parse revisions: %v", err)
 	}
