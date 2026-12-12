@@ -1,4 +1,4 @@
-package main
+package revision
 
 import (
 	"encoding/json"
@@ -97,7 +97,7 @@ func (r *Revision) ExtendReviewersFromApi(apiPr github.ApiPullRequest) {
 	}
 }
 
-func parseRevisions(pr github.PullRequest) (revisions []Revision, err error) {
+func Parse(pr github.PullRequest) (revisions []Revision, err error) {
 	var rev *Revision
 	for _, comment := range pr.Comments {
 		if rev, err = parseRevision(comment); err != nil {
@@ -131,7 +131,7 @@ func parseRevisionStr(comment github.Comment, encoded string) (*Revision, error)
 	return &rev, nil
 }
 
-func encodeRevision(rev Revision) (string, error) {
+func Encode(rev Revision) (string, error) {
 	json, err := json.Marshal(rev)
 	if err != nil {
 		return "", fmt.Errorf("json.encode failed: %v", err)
@@ -139,7 +139,7 @@ func encodeRevision(rev Revision) (string, error) {
 	return fmt.Sprintf("%s%s%s", mdPrefix, string(json), mdSuffix), nil
 }
 
-func encodeBody(body string) string {
+func EncodeBody(body string) string {
 	return fmt.Sprintf("\n\n%s\n\n%s\n\n%s\n\n", bodyStart, body, bodyEnd)
 }
 

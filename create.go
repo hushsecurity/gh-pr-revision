@@ -10,6 +10,7 @@ import (
 	"github.com/hushsecurity/gh-pr-revision/internal/git"
 	"github.com/hushsecurity/gh-pr-revision/internal/github"
 	"github.com/hushsecurity/gh-pr-revision/internal/message"
+	"github.com/hushsecurity/gh-pr-revision/internal/revision"
 )
 
 const separator = ", "
@@ -68,7 +69,7 @@ func checkGitState(pr github.PullRequest, hash string) error {
 	return nil
 }
 
-func checkRevisionsState(revisions []Revision, hash string) error {
+func checkRevisionsState(revisions []revision.Revision, hash string) error {
 	for _, v := range revisions {
 		if v.Hash == hash {
 			return fmt.Errorf("%s already has revision %d", hash, v.Number)
@@ -77,28 +78,28 @@ func checkRevisionsState(revisions []Revision, hash string) error {
 	return nil
 }
 
-func newRevision(hash string, pr github.PullRequest, revisions []Revision, body string) (revision Revision, err error) {
+func newRevision(hash string, pr github.PullRequest, revisions []revision.Revision, body string) (rev revision.Revision, err error) {
 	baseHash, err := git.RevParse(fmt.Sprintf("%s^", pr.Commits[0].Oid))
 	if err != nil {
-		return revision, err
+		return rev, err
 	}
 	var number uint64 = 1
 	if len(revisions) > 0 {
 		number = revisions[len(revisions)-1].Number + 1
 	}
 
-	return Revision{Number: number, Hash: hash, BaseHash: baseHash, Comment: body}, nil
+	return revision.Revision{Number: number, Hash: hash, BaseHash: baseHash, Comment: body}, nil
 }
 
 func link(url string, from, to int, base, hash string) string {
 	return fmt.Sprintf("[%d..%d](%s/compare/%s..%s)", from, to, url, base, hash)
 }
 
-func linkFromRevisions(url string, from, to Revision) string {
+func linkFromRevisions(url string, from, to revision.Revision) string {
 	return link(url, int(from.Number), int(to.Number), from.Hash, to.Hash)
 }
 
-func linkLines(newRevision Revision, revisions []Revision) (links []string, err error) {
+func linkLines(newRevision revision.Revision, revisions []revision.Revision) (links []string, err error) {
 	repo, err := github.GetRepository()
 	if err != nil {
 		return nil, err
@@ -130,18 +131,18 @@ func linkLines(newRevision Revision, revisions []Revision) (links []string, err 
 	return links, nil
 }
 
-func reviewersLine(revision Revision) string {
+func reviewersLine(rev revision.Revision) string {
 	var reviewers []string
-	for _, login := range revision.UserReviewers {
+	for _, login := range rev.UserReviewers {
 		reviewers = append(reviewers, fmt.Sprintf("@%s", login))
 	}
-	for _, slug := range revision.TeamReviewers {
+	for _, slug := range rev.TeamReviewers {
 		reviewers = append(reviewers, fmt.Sprintf("@%s", slug))
 	}
 	return strings.Join(reviewers, " ")
 }
 
-func newPrComment(args CreateArgs, newRevision Revision, revisions []Revision) (path string, err error) {
+func newPrComment(args CreateArgs, newRevision revision.Revision, revisions []revision.Revision) (path string, err error) {
 	links, err := linkLines(newRevision, revisions)
 	if err != nil {
 		return "", err
@@ -152,7 +153,7 @@ func newPrComment(args CreateArgs, newRevision Revision, revisions []Revision) (
 	fmt.Fprintf(&buf, "---\n")
 
 	if len(newRevision.Comment) > 0 {
-		fmt.Fprintf(&buf, "%s", encodeBody(newRevision.Comment))
+		fmt.Fprintf(&buf, "%s", revision.EncodeBody(newRevision.Comment))
 	}
 
 	fmt.Fprintf(&buf, "**Compare**\n")
@@ -171,7 +172,7 @@ func newPrComment(args CreateArgs, newRevision Revision, revisions []Revision) (
 
 	fmt.Fprintf(&buf, "\n")
 
-	encoded, err := encodeRevision(newRevision)
+	encoded, err := revision.Encode(newRevision)
 	if err != nil {
 		return "", fmt.Errorf("failed to encode revision: %v", err)
 	}
@@ -223,7 +224,7 @@ func createRevision(args CreateArgs) error {
 		return err
 	}
 
-	revisions, err := parseRevisions(pr)
+	revisions, err := revision.Parse(pr)
 	if err != nil {
 		return err
 	}

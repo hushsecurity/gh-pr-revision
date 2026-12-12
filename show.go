@@ -6,6 +6,7 @@ import (
 
 	"github.com/cli/cli/v2/pkg/iostreams"
 	"github.com/hushsecurity/gh-pr-revision/internal/github"
+	"github.com/hushsecurity/gh-pr-revision/internal/revision"
 )
 
 func showRevision(args ShowArgs) error {
@@ -18,7 +19,7 @@ func showRevision(args ShowArgs) error {
 		return err
 	}
 
-	revisions, err := parseRevisions(pr)
+	revisions, err := revision.Parse(pr)
 	if err != nil {
 		return err
 	}
