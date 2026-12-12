@@ -7,15 +7,16 @@ import (
 	"strings"
 
 	"github.com/cli/cli/v2/pkg/iostreams"
+	"github.com/hushsecurity/gh-pr-revision/internal/git"
 )
 
 const separator = ", "
 
 func (a *CreateArgs) GetHash() (string, error) {
 	if len(a.Commitish) > 0 {
-		return revParse(a.Commitish)
+		return git.RevParse(a.Commitish)
 	}
-	return revParse("HEAD")
+	return git.RevParse("HEAD")
 }
 
 func (a *CreateArgs) resolveMessage() error {
@@ -75,7 +76,7 @@ func checkRevisionsState(revisions []Revision, hash string) error {
 }
 
 func newRevision(hash string, pr PullRequest, revisions []Revision, body string) (revision Revision, err error) {
-	baseHash, err := revParse(fmt.Sprintf("%s^", pr.Commits[0].Oid))
+	baseHash, err := git.RevParse(fmt.Sprintf("%s^", pr.Commits[0].Oid))
 	if err != nil {
 		return revision, err
 	}
