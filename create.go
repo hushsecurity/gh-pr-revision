@@ -8,6 +8,7 @@ import (
 
 	"github.com/cli/cli/v2/pkg/iostreams"
 	"github.com/hushsecurity/gh-pr-revision/internal/git"
+	"github.com/hushsecurity/gh-pr-revision/internal/message"
 )
 
 const separator = ", "
@@ -32,16 +33,16 @@ func (a *CreateArgs) resolveMessage() error {
 		return fmt.Errorf("-F - cannot be combined with -e")
 	}
 
-	message, err := readMessageFile(a.MessageFile)
+	text, err := message.ReadFile(a.MessageFile)
 	if err != nil {
 		return err
 	}
 
-	if len(message) == 0 && !a.Edit {
+	if len(text) == 0 && !a.Edit {
 		return fmt.Errorf("empty revision comment in '%s': aborted", a.MessageFile)
 	}
 
-	a.Message = message
+	a.Message = text
 
 	return nil
 }
@@ -233,7 +234,7 @@ func createRevision(args CreateArgs) error {
 	var body string
 	if args.Edit {
 		ioStreams.StopProgressIndicator()
-		if body, err = editUserComment(ioStreams, args.Message); err != nil {
+		if body, err = message.Edit(ioStreams, args.Message); err != nil {
 			return err
 		}
 		ioStreams.StartProgressIndicator()
