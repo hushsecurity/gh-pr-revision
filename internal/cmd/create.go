@@ -18,7 +18,7 @@ type CreateArgs struct {
 	Edit         bool     `arg:"-e, --editor" help:"open an editor to add revision comment"`
 	Message      string   `arg:"-m, --message" help:"add this as revision comment"`
 	MessageFile  string   `arg:"-F, --message-file" help:"read revision comment from this file ('-' for stdin)"`
-	UserReviewer []string `arg:"-r, --reviewer,separate" help:"add a user reviewer to the pull-request"`
+	UserReviewer []string `arg:"-r, --reviewer,separate" help:"add user reviewers to the pull-request (comma-separated)"`
 	TeamReviewer []string `arg:"-t, --team-reviewer,separate" help:"add a team reviewer to the pull-request"`
 	NoReview     bool     `arg:"-n, --no-review" help:"do not send review requests"`
 }
@@ -30,6 +30,15 @@ func (a *CreateArgs) GetHash() (string, error) {
 		return git.RevParse(a.Commitish)
 	}
 	return git.RevParse("HEAD")
+}
+
+func (a *CreateArgs) userReviewers() (logins []string) {
+	for _, value := range a.UserReviewer {
+		for login := range strings.SplitSeq(value, ",") {
+			logins = append(logins, strings.TrimSpace(login))
+		}
+	}
+	return logins
 }
 
 func (a *CreateArgs) resolveMessage() error {
@@ -269,7 +278,7 @@ func CreateRevision(args CreateArgs) error {
 
 	newRev.ExtendReviewers(revisions...)
 	newRev.ExtendReviewersFromApi(apiPr)
-	newRev.ExtendUserReviewers(args.UserReviewer...)
+	newRev.ExtendUserReviewers(args.userReviewers()...)
 	newRev.ExtendTeamReviewers(args.TeamReviewer...)
 
 	path, err := newPrComment(args, newRev, revisions)
