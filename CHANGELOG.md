@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-14
+
 ### Added
 
 - `create -r` accepts a comma-separated list of users, as `gh pr create -r`
@@ -182,3 +184,4 @@ Initial release.
 [0.9.0]: https://github.com/hushsecurity/gh-pr-revision/compare/v0.8.2...v0.9.0
 [0.9.1]: https://github.com/hushsecurity/gh-pr-revision/compare/v0.9.0...v0.9.1
 [0.10.0]: https://github.com/hushsecurity/gh-pr-revision/compare/v0.9.1...v0.10.0
+[0.11.0]: https://github.com/hushsecurity/gh-pr-revision/compare/v0.10.0...v0.11.0
