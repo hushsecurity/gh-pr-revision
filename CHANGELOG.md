@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `create -r` accepts a comma-separated list of users, as `gh pr create -r`
+  does:
+
+  ```shell
+  gh pr-revision create -r alice,bob
+  ```
+
 ## [0.10.0] - 2026-12-12
 
 ### Changed
