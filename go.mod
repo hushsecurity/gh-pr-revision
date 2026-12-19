@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/alexflint/go-arg v1.6.1
-	github.com/cli/cli/v2 v2.106.1
+	github.com/cli/cli/v2 v2.107.0
 	github.com/cli/go-gh/v2 v2.17.1
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51
 )
@@ -34,7 +34,7 @@ require (
 	github.com/rivo/uniseg v0.4.8-0.20261110175422-3a370411ca06 // indirect
 	github.com/thlib/go-timezone-local v0.0.9 // indirect
 	github.com/xo/terminfo v1.0.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
